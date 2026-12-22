@@ -2,7 +2,7 @@
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 body{width:370px;margin:0;padding:16px 18px;background:#f9f5e9;color:#211d17;font:13px/1.4 system-ui}
-header{font:36px/1.2 mast,serif;text-align:center;border-bottom:4px double;padding-bottom:6px}
+header{display:flex;align-items:center;justify-content:center;gap:9px;font:31px/1.2 mast,serif;border-bottom:4px double;padding-bottom:6px}
 p{margin:10px 0}
 label{display:block;font-weight:600}
 input:not([type=checkbox]),textarea{display:block;width:100%;border:1px solid #aba492;background:#fffdf6;padding:7px;margin:3px 0 7px;border-radius:4px;color:inherit;font:15px/1.35 Georgia,serif}

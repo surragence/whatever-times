@@ -2,11 +2,12 @@
   "manifest_version": 3,
   "name": "The Whatever Times",
   "description": "Clip a clean article into The Whatever Times, with optional review before saving.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "permissions": ["activeTab", "scripting", "storage"],
   "host_permissions": ["https://whatever-times.vercel.app/*","http://localhost/*"],
   "icons": {"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
   "action": {
+    "default_icon": {"16":"icon16.png","32":"icon32.png","48":"icon48.png","128":"icon128.png"},
     "default_title": "Clip for The Whatever Times",
     "default_popup": "popup.html"
   },
