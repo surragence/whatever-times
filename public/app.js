@@ -15,8 +15,9 @@ const doodles=[
   'M17 35Q5 18 20 13Q32 8 39 22Q48 3 61 12Q76 26 39 53ZM5 12L1 7M14 6L13 1M68 37L78 36M63 43L72 50',
   'M14 43C27 11 75 17 53 37S17 15 46 18S66 40 30 44L70 32M60 26L71 32L64 42'
 ]
-const names=['Distinguished','Daily','Sunday']
-const columnCount=s=>[2,3,4].includes(s.columns)?s.columns:[4,3,2][s.style]
+const names=['Distinguished','The Daily','Sunday Review','After Dark']
+const editions=['classic','daily','sunday','night']
+const columnCount=s=>[2,3,4].includes(s.columns)?s.columns:[4,3,2,3][s.style]
 const columnButtons=document.querySelectorAll('.column-picker button')
 const levels=['Strictly Business','Mildly Amusing','Perfectly Ridiculous','Editors Gone Rogue']
 const samples=[
@@ -39,11 +40,77 @@ const extras=[
  ['Dear reader,','Please fold along the dotted line. We forgot the dotted line.']
 ]
 let current=0,scale=1
-const loaded=Promise.all(['72px UnifrakturMaguntia','700 50px "EB Garamond"','700 24px Caveat','700 44px "Libre Baskerville"','50px "Archivo Black"'].map(f=>document.fonts.load(f)))
+const loaded=Promise.all(['72px UnifrakturMaguntia','700 50px "EB Garamond"','700 24px Caveat','700 44px "Libre Baskerville"','50px Anton'].map(f=>document.fonts.load(f)))
+function fitTitle(node,maxHeight){
+  let size=parseFloat(getComputedStyle(node).fontSize)
+  while((node.offsetHeight>maxHeight||node.scrollWidth>node.clientWidth+1)&&size>12){
+    size-=2
+    node.style.fontSize=size+'px'
+  }
+}
+// The front page works on a copy so moving the opening paragraphs into the
+// feature never changes a saved story or the text used by another style.
+function feature(page,s,story,demo){
+  const daily=s.style===1,sunday=s.style===2
+  const photo=/^data:image\/jpeg;base64,/.test(story.image)
+  const illustrated=photo||s.level>0
+  const title=demo?['','Local man opens','The man with','47 tabs'][s.style]:story.title
+  const cover=el('div',page,null,'cover'+(illustrated?' illustrated':''))
+  if(sunday){
+    const label=el('div',cover,'Sunday ','review')
+    el('span',label,'Review')
+  }
+  const scene=el('div',cover,null,'scene')
+  const words=el('div',scene,null,'words')
+  if(sunday)el('div',words,'✳  The curious life','kicker')
+  if(s.style===3){
+    el('div',scene,'After Dark','script')
+    el('div',scene,'✷  NIGHT EDITION  ✷','badge')
+    el('div',scene,null,'horizon')
+  }
+  const headline=el('div',words,title,'headline')
+  if(demo)el('span',headline,['','47th tab!','47 open tabs','Open.'][s.style])
+  if(demo&&daily)el('div',words,'“I’ll read them all,” he vows. Family remains unconvinced.','deck')
+  if(demo&&sunday)el('div',words,'On good intentions, a very long reading list and the sweet promise of later.','deck')
+  if(demo&&s.style===3)el('div',words,'Zero regrets.','tag')
+  if(illustrated){
+    const art=el('div',scene,null,'art'+(photo?' photo':''))
+    const img=el('img',art)
+    img.src=photo?story.image:['','globe.svg','sunday.svg','night.svg'][s.style]
+    delete story.image
+    if(daily&&s.level)el('div',art,'EXTRA!\nEXTRA!','burst')
+    if(sunday&&s.level&&!photo)el('div',art,captions[s.seed%captions.length],'caption')
+  }
+  if(daily&&illustrated){
+    const intro=el('div',scene,null,'intro')
+    const credit=[story.author,story.source].filter(Boolean).join(' • ')
+    if(credit&&credit.length<75){
+      el('div',intro,credit,'by')
+      story.author=story.source=''
+    }
+    const opening=el('div',intro)
+    let lo=0,hi=Math.min(1000,story.text.length)
+    while(lo<hi){
+      const mid=Math.ceil((lo+hi)/2)
+      opening.textContent=story.text.slice(0,mid)
+      if(intro.scrollHeight<=intro.clientHeight)lo=mid
+      else hi=mid-1
+    }
+    if(lo<story.text.length){
+      const space=story.text.lastIndexOf(' ',lo)
+      if(space>lo/2)lo=space
+      if(/[\uD800-\uDBFF]/.test(story.text.charAt(lo-1)))lo--
+    }
+    opening.textContent=story.text.slice(0,lo)
+    story.text=story.text.slice(lo).trimStart()
+  }
+  if(s.style===3)el('div',cover,demo?'★   Breaking at 2:13 AM   ★   Local man still plans to read them all   ★':'★   The Whatever Times   ★   After Dark   ★','ticker')
+  fitTitle(headline,daily?208:sunday?203:248)
+}
 function draw(s){
   const paper=$('paper')
   paper.replaceChildren()
-  const demo=!s.stories.length, articles=demo?samples:s.stories
+  const demo=!s.stories.length, articles=(demo?samples:s.stories).map(story=>({...story}))
   const n=columnCount(s), date=new Date(s.date+'T12:00').toLocaleDateString('en-US',{weekday:'long',month:'long',day:'numeric',year:'numeric'})
   let page,col,grid,num=0,index=0,limit=0
   // In full-width pixels: reserve no more than two printable page areas.
@@ -51,14 +118,21 @@ function draw(s){
   let allowance=Math.min(1900, [0,.065,.14,.25][s.level]*chars + [0,85,155,240][s.level])
   const pool=extras.map((_,i)=>extras[(i*5+s.seed)%extras.length])
   function newPage(){
-    page=el('article',paper,null,'sheet current '+['classic','daily','sunday'][s.style])
+    page=el('article',paper,null,'sheet current '+editions[s.style]+(num?' inside':' front'))
     const mast=el('div',page,s.title,'mast')
     if(num++)mast.style.fontSize='34px'
-    if(mast.scrollWidth>718)mast.style.fontSize=(parseFloat(getComputedStyle(mast).fontSize)*710/mast.scrollWidth)+'px'
+    if(mast.scrollWidth>mast.clientWidth)mast.style.fontSize=(parseFloat(getComputedStyle(mast).fontSize)*(mast.clientWidth-8)/mast.scrollWidth)+'px'
     if(num===1)el('div',page,'Published whenever. About whatever.','motto')
     const info=el('div',page,null,'folio')
     for(const t of ['Vol. I  •  No. 01',date,'Price: Your attention'])el('span',info,t)
-    if(num===1){
+    if(s.style){
+      page.prepend(info)
+      if(num===1){
+        if(s.style===1)page.querySelector('.motto').textContent='★   Late city edition   •   All the news that fits, just about   ★'
+        feature(page,s,articles[0],demo)
+        if(!demo&&!s.stories[0].image&&s.level)allowance=Math.max(0,allowance-215)
+      }
+    }else if(num===1){
       const headline=el('div',page,demo?'The Internet, Now on Paper!':articles[0].title,'headline')
       while(headline.offsetHeight>310 && parseFloat(getComputedStyle(headline).fontSize)>14)
         headline.style.fontSize=parseFloat(getComputedStyle(headline).fontSize)-2+'px'
@@ -71,7 +145,7 @@ function draw(s){
         el('p',intro,'Yours in print, The Editor').style.font='700 22px Caveat'
       }
     }
-    el('footer',page,`${s.title}   •   ${num}`.slice(0,100))
+    el('footer',page,`${s.title}   •   ${s.style?names[s.style]+'   •   ':''}${num}`.slice(0,100))
     grid=el('div',page,null,'columns')
     limit=1066-grid.offsetTop
     grid.style.height=limit+'px'
@@ -90,7 +164,7 @@ function draw(s){
     const before=space()
     const box=el('div',col,null,'extra')
     const [name,line]=pool[0]
-    const cartoon=!demo && pool.length===extras.length && allowance>140 && before>300 && s.level>=2
+    const cartoon=!demo && (!s.style||s.stories[0].image) && pool.length===extras.length && allowance>140 && before>300 && s.level>=2
     if(cartoon){
       const img=el('img',box)
       img.src='globe.svg'
@@ -112,9 +186,10 @@ function draw(s){
   }
   newPage()
   for(const [i,a] of articles.entries()){
-    if((demo || i) && space()<230)advance()
+    const showTitle=i>0||(demo&&!s.style)
+    if(showTitle && space()<230)advance()
     const heading=el('div',col)
-    if(demo || i)el('h3',heading,a.title)
+    if(showTitle)el('h3',heading,a.title)
     const credit=[a.author,a.source].filter(Boolean).join(' • ')
     if(credit)el('div',heading,credit,'by')
     if(heading.offsetHeight>410 && heading.querySelector('h3'))heading.querySelector('h3').style.fontSize='19px'
@@ -126,11 +201,11 @@ function draw(s){
       img.style.height='190px'
     }
     let written=0
-    if(!demo && !i && !a.image && chars>950 && s.level>1 && space()>400)sprinkle()
+    if(!s.style && !demo && !i && !a.image && chars>950 && s.level>1 && space()>400)sprinkle()
     for(let rest of a.text.split(/\n+/).filter(Boolean)){
       while(rest){
         if(space()<28)advance()
-        const block=el('div',col,null,'copy')
+        const block=el('div',col,null,!i&&!written?'copy front-copy':'copy')
         let lo=0,hi=Math.min(rest.length,8000)
         while(lo<hi){
           const mid=Math.ceil((lo+hi)/2)
@@ -240,7 +315,7 @@ async function start(){
   try{Object.assign(state,JSON.parse(localStorage.getItem('edition')))}catch{}
   names.forEach((name,i)=>{
     const btn=el('button',$('styles'))
-    btn.innerHTML=`<span class="thumb"><span class="mini"><b>Whatever</b><i></i><span></span></span></span>${name}`
+    btn.innerHTML=`<span class="thumb"><img alt="" src="/${editions[i]}-preview.png"></span>${name}`
     btn.onclick=()=>{state.style=i;refresh()}
   })
   $('manual').onclick=()=>openEditor(state.stories.length)

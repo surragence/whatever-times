@@ -12,7 +12,7 @@ Open **Chrome extension** beside the masthead for installation instructions and 
 
 1. Paste public article links, one per line, and click **Add articles**. For pages behind a login or missing text, use **Paste text**. The first article replaces the sample edition.
 2. Click a title to correct the imported text or byline. Use the arrows to reorder stories; the first gets the front-page headline.
-3. Choose **Distinguished**, **Daily** or **Sunday**. Pick **2, 3 or 4** article columns. An explicit column choice persists across styles.
+3. Choose **Distinguished** (Victorian broadsheet), **The Daily** (red and black tabloid), **Sunday Review** (illustrated weekend supplement) or **After Dark** (neon night edition). Pick **2, 3 or 4** article columns. An explicit column choice persists across styles.
 4. Adjust **Nonsense level** and click **Shuffle extras** to change jokes and doodles. The layout budgets at most two pages’ worth of space for extras across an edition. **Strictly Business** disables them.
 5. Change the title and date under **Edition settings**. Review the preview and click **Download PDF**. If the browser print dialog appears, choose Save as PDF, A4, 100% scale, with headers and footers off.
 

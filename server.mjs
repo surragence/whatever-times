@@ -95,7 +95,7 @@ async function loadPrintPage(page){
 let printing=false
 app.post(['/pdf','/api/pdf'],async(req,res)=>{
   const s=req.body
-  if(!s||![0,1,2].includes(s.style)||![0,1,2,3].includes(s.level)||!Number.isInteger(s.seed)||
+  if(!s||![0,1,2,3].includes(s.style)||![0,1,2,3].includes(s.level)||!Number.isInteger(s.seed)||
     typeof s.title!=='string'||s.title.length>100||!Array.isArray(s.stories)||s.stories.length>60||
     s.stories.some(a=>typeof a?.text!=='string'||typeof a.title!=='string'||a.title.length>250||
       (a.author?.length||0)>200||(a.source?.length||0)>255)||
