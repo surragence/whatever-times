@@ -93,13 +93,11 @@ label input,label textarea{margin-top:6px}
 .column{min-width:0;position:relative;overflow-wrap:anywhere;text-align:justify;white-space:pre-line}
 .column+.column:before{content:'';position:absolute;left:-12px;height:100%;border-left:1px solid #8b877b}
 .column h3{font:700 30px/1 var(--serif);text-align:left;border-top:2px solid;padding-top:8px;letter-spacing:-.65px;margin:10px 0}
-.column:has(>.extra:first-child) .extra{margin-top:0}
+.column>.extra:first-child,.column>.extra[data-depth]{margin-top:0}
 .column .by{white-space:normal}
 .column img{display:block;width:100%;max-height:240px;object-fit:contain;margin:8px auto;mix-blend-mode:multiply}
 .copy{padding-bottom:8px}
 .extra{text-align:center;margin:12px 0;padding:12px;border:3px double;font:italic 17px/1.2 Georgia}
-.extra.note{font:700 25px/1.05 Caveat;border:none;transform:rotate(-2deg)}
-.extra.note b{font:inherit;text-decoration:underline}
 .classic .headline{font:700 44px/1.15 'Libre Baskerville';letter-spacing:-2px}
 .classic .column{font-size:15px}
 .classic .mast{border-top:5px double;padding-top:8px}
@@ -128,8 +126,8 @@ label input,label textarea{margin-top:6px}
 .daily .art{height:304px;border:2px solid;background:radial-gradient(#211e1940 1.1px,transparent 1.2px) 0 0/5px 5px,#ebe1ca}
 .daily .art:not(.photo) img{transform:rotate(-4deg) scale(.94)}
 .burst{position:absolute;bottom:6px;right:6px;background:var(--press);color:white;font:23px/1 Anton;white-space:pre-line;text-align:center;width:112px;height:112px;display:grid;place-content:center;transform:rotate(10deg);clip-path:polygon(50% 0,59% 10%,72% 4%,76% 18%,90% 16%,88% 31%,100% 36%,92% 49%,100% 60%,88% 68%,91% 82%,77% 82%,72% 96%,59% 90%,50% 100%,41% 90%,28% 96%,23% 82%,9% 82%,12% 68%,0 60%,8% 49%,0 36%,12% 31%,10% 16%,24% 18%,28% 4%,41% 10%)}
-.daily h3,.night h3,.daily .extra:not(.note) b,.night .extra:not(.note) b{font:28px/1.1 Anton;letter-spacing:0;text-transform:uppercase}
-.daily .extra:not(.note) b{color:var(--press)}
+.daily h3,.night h3,.daily .extra b,.night .extra b{font:28px/1.1 Anton;letter-spacing:0;text-transform:uppercase}
+.daily .extra b{color:var(--press)}
 .sunday{background:#fbf2dc;color:#174844;--rust:#aa521f}
 .sunday .folio{border-top:none;font-family:Arial;letter-spacing:1px}
 .sunday .mast{font-size:47px;text-align:left;letter-spacing:-1px;border-bottom:4px double;padding-bottom:7px}
@@ -175,6 +173,18 @@ label input,label textarea{margin-top:6px}
 .night .ticker{text-align:center;background:var(--pink);color:var(--black);font:bold 16px/2 Arial;letter-spacing:1px;text-transform:uppercase;border-bottom:4px solid}
 .night .extra{background:var(--lime);border:3px solid;box-shadow:4px 4px var(--black)}
 .night .by{background:var(--lime);padding:3px}
+.column{container-type:inline-size}
+.column .extra{padding:10px;font-size:clamp(15px,8cqw,17px);text-wrap:pretty}
+.column .extra b{font-size:clamp(18px,10cqw,24px);line-height:1.05;margin:0 0 7px}
+.extra.classifieds{border:4px double;text-align:left;font-style:normal}
+.extra.classifieds b{border-bottom:1px solid;padding-bottom:6px}
+.extra.notes{font:700 clamp(19px,10cqw,23px)/1.08 Caveat;border:0;border-block:1px dashed;background:transparent;box-shadow:none}
+.extra.notes b{font:inherit;text-transform:none;text-decoration:underline;text-underline-offset:3px}
+.extra.facts{font-style:normal;border-inline:none}
+.extra.cartoons svg{display:block;width:min(100%,158px);margin:0 auto 6px}
+.extra .answer{display:block;border-bottom:1px dotted;padding-bottom:6px;margin-top:9px;transform:rotate(180deg);font:600 12px/1.2 Arial}
+.extra .rack{display:flex;justify-content:center;gap:2px;margin:10px 0}
+.extra .rack span{flex:0 1 27px;min-width:0;aspect-ratio:1;display:grid;place-items:center;box-shadow:0 2px currentColor;border:1px solid;font:700 clamp(12px,7cqw,18px)/1 Arial}
 @page{size:A4;margin:0}
 header{position:relative;padding-bottom:34px}
 #extension{position:absolute;right:0;bottom:4px;color:var(--red);font-size:13px}
