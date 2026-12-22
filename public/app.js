@@ -210,7 +210,7 @@ function refresh(){
   lucide.createIcons()
   current=0
   draw(state)
-  try{localStorage.setItem('edition',JSON.stringify(state))}catch{localStorage.removeItem('edition');$('status').textContent='Edition too large for local autosave. Download your PDF before leaving.'}
+  try{localStorage.setItem('edition',JSON.stringify(state));return true}catch{$('status').textContent='Edition too large for local autosave. Download your PDF before leaving.';return false}
 }
 function openEditor(i){
   const setting=i===-1,a=state.stories[i]||{}
@@ -295,6 +295,27 @@ async function start(){
   }
   await loaded
   refresh()
+  $('extension').onclick=()=>$('instructions').showModal()
+  if(['http://localhost:3210','https://whatever-times.vercel.app'].includes(location.origin)){
+    document.addEventListener('whatever:clips',event=>{
+      if($('modal').open)return
+      const clips=JSON.parse(event.detail)
+      let added=0
+      for(const story of clips){
+        if(state.stories.some(a=>a.url?a.url===story.url:(a.title===story.title&&a.source===story.source)))continue
+        if(!state.stories.length)state.seed=Math.floor(Math.random()*extras.length)
+        state.stories.push(story)
+        added++
+      }
+      if(refresh()){
+        event.preventDefault()
+        $('status').textContent=added?`Fresh off the web: ${added} ${added===1?'article':'articles'} added.`:'Already in your edition.'
+      }
+    })
+    const ready=()=>document.dispatchEvent(new Event('whatever:ready'))
+    $('modal').addEventListener('close',ready)
+    ready()
+  }
   new ResizeObserver(display).observe($('desk'))
 }
 async function post(url,data){

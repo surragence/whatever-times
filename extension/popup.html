@@ -1,0 +1,26 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>The Whatever Times</title>
+<link rel="stylesheet" href="popup.css">
+<script defer src="popup.js"></script>
+</head>
+<body>
+<header>The Whatever Times</header>
+<p id="status" role="status">Dusting off the printing press…</p>
+<form id="clip" hidden>
+  <div id="meta"></div>
+  <label>Headline<input id="headline" maxlength="220" required></label>
+  <label>Byline<input id="author" maxlength="150" placeholder="Optional"></label>
+  <div class="bar"><label for="text">Article text</label><button type="button" id="selection" hidden>Use selection</button></div>
+  <textarea id="text" rows="8" required></textarea>
+  <div class="bar"><span id="count"></span><button type="button" id="reset">Reset text</button></div>
+  <button class="primary" id="save">Add to newspaper</button>
+</form>
+<label class="quick"><input type="checkbox" id="auto"> One-click save on future articles</label>
+<label>Editor <select id="destination"><option value="web">whatever-times.vercel.app</option><option value="clip">Localhost (testing)</option></select></label>
+<div id="waiting"></div>
+<button id="open">Open newspaper ↗</button>
+</body>
+</html>

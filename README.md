@@ -4,6 +4,10 @@
 
 Turn a list of articles into an A4 newspaper with a custom masthead, illustrated asides and selectable text. [Open the editor](https://whatever-times.vercel.app) · [Read a sample PDF](sample.pdf).
 
+## Chrome extension
+
+Open **Chrome extension** beside the masthead for installation instructions and the [ZIP download](https://whatever-times.vercel.app/whatever-times-extension.zip). The [extension folder](extension/) contains the source and a guide to installation, permissions and local testing. Run `npm run build` to regenerate the ZIP after changing the extension. To test with a running local editor, run `node test-extension.mjs`.
+
 ## Make an edition
 
 1. Paste public article links, one per line, and click **Add articles**. For pages behind a login or missing text, use **Paste text**. The first article replaces the sample edition.
