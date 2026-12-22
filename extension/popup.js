@@ -24,15 +24,19 @@ async function save(){
   if(!title||!text)return message('A headline and article text are required.')
   if(text.length>150000)return message('This exceeds 150,000 characters. Trim it or use a selection.')
   $('save').disabled=true
+  $('open').disabled=true
+  $('destination').disabled=true
   try{
     const {source,url}=story
     const key=destination()+':'+url
     const existing=(await chrome.storage.local.get(key))[key]
     await chrome.storage.local.set({[key]:{source,url,text,title,author:$('author').value.trim(),added:existing?.added||Date.now()}})
     $('clip').hidden=true
+    $('open').textContent='Open newspaper ↗'
     message('Saved. Open the editor to see your edition. Repeat links are skipped.')
+    return true
   }catch{message('Storage is full. Open the editor or remove a waiting article.')}
-  finally{$('save').disabled=false}
+  finally{$('save').disabled=$('open').disabled=$('destination').disabled=false}
 }
 async function init(){
   const settings=await chrome.storage.local.get(['destination','auto'])
@@ -51,6 +55,7 @@ async function init(){
   $('text').value=story.text
   $('selection').hidden=!story.selected
   $('clip').hidden=false
+  $('open').textContent='Add & open newspaper ↗'
   count()
   if($('auto').checked&&!story.review&&!story.selected)return save()
   message(story.review?'Check this extraction before saving. You can paste missing text.':'Ads and comments filtered. Edit anything that slipped through.')
@@ -72,10 +77,26 @@ $('destination').onchange=()=>{
 $('auto').onchange=()=>chrome.storage.local.set({auto:$('auto').checked,destination:destination()})
 $('open').onclick=async()=>{
   const home=editors[destination()]
-  const [tab]=await chrome.tabs.query({url:new URL(home).protocol+'//'+new URL(home).hostname+'/*'}).then(tabs=>tabs.filter(t=>t.url===home))
-  if(!tab)return chrome.tabs.create({url:home})
-  await chrome.tabs.update(tab.id,{active:true})
-  await chrome.windows.update(tab.windowId,{focused:true})
+  // Switching tabs closes this popup, so finish writing the clip first.
+  if(!$('clip').hidden && !await save())return
+  $('open').disabled=true
+  try{
+    const tabs=await chrome.tabs.query({url:new URL(home).protocol+'//'+new URL(home).hostname+'/*'})
+    const tab=tabs.find(t=>t.url===home)
+    if(!tab)return await chrome.tabs.create({url:home})
+    // A tab opened before the extension was installed or reloaded has no bridge.
+    try{
+      await chrome.tabs.sendMessage(tab.id,{type:'deliver-clips'})
+    }catch{
+      await chrome.scripting.executeScript({target:{tabId:tab.id},files:['bridge.js']})
+    }
+    await chrome.windows.update(tab.windowId,{focused:true})
+    await chrome.tabs.update(tab.id,{active:true})
+  }catch{
+    message('Couldn’t reach the editor. Refresh the newspaper tab and check the extension’s site access.')
+  }finally{$('open').disabled=false}
 }
 chrome.storage.onChanged.addListener(pending)
+$('open').disabled=true
 init().catch(()=>message('Chrome couldn’t read this page. Try a regular article or paste its text in the editor.'))
+  .finally(()=>{$('open').disabled=false})

@@ -12,13 +12,17 @@ try{
     <div class="ad-slot">REMOVE_A</div><p>A final thought about the typewriter.</p>
     <section id="comments"><p>REMOVE_B</p></section></article></main>
     <aside>REMOVE_C</aside></body></html>`}))
-  async function clip(i){
+  async function popupFor(i){
     await page.bringToFront()
     await page.goto('https://news.example/article/'+i)
     await extension.triggerAction(page)
     const t=await browser.waitForTarget(t=>t.url().endsWith('/popup.html'),{timeout:5000})
     const popup=await t.asPage()
     popup.setDefaultTimeout(5000)
+    return popup
+  }
+  async function clip(i){
+    const popup=await popupFor(i)
     if(i===1){
       await popup.waitForSelector('#clip:not([hidden])')
       const text=await popup.$eval('#text',el=>el.value)
@@ -48,4 +52,21 @@ try{
   assert.match(stories[0].text,/EDITED/)
   assert.doesNotMatch(JSON.stringify(stories),/REMOVE_/)
   console.log('Passed: cleanup, edits, one-click save, four queued clips, live fifth clip, duplicate prevention and reload.')
+  await editor.close()
+  const settings=await popupFor(5)
+  await settings.waitForFunction(()=>!document.querySelector('#open').disabled)
+  await settings.click('#auto')
+  await settings.close()
+  for(const i of [6,7]){
+    const review=await popupFor(i)
+    await review.waitForSelector('#clip:not([hidden])')
+    await review.$eval('#text',el=>el.value+=' OPEN EDIT')
+    await review.click('#open')
+    const target=await browser.waitForTarget(t=>t.type()==='page'&&t.url()===home,{timeout:10000})
+    const paper=await target.page()
+    await paper.waitForFunction(n=>document.visibilityState==='visible'&&document.querySelectorAll('#list .row').length===n,{timeout:7000},i)
+    assert.match(await paper.evaluate(()=>JSON.parse(localStorage.edition).stories.at(-1).text),/OPEN EDIT/)
+    assert.equal((await browser.pages()).filter(p=>p.url()===home).length,1)
+  }
+  console.log('Passed: Add & open saves edits before switching to a new or existing newspaper tab.')
 }finally{await browser.close()}
