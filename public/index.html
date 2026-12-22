@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>The Whatever Times — Make your own newspaper</title>
+<link rel="icon" href="globe.svg">
+<link rel="stylesheet" href="style.css">
+<script defer src="/icons/lucide.min.js"></script><script defer src="app.js"></script>
+</head>
+<body>
+<header>
+<svg class="logo" viewBox="0 0 150 98" aria-hidden="true">
+<g fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">
+<path d="M8 47l33-5M4 58l21-3m-8 12 29-6M33 19l9 10M50 9l3 13M65 15l-2 7"/>
+<g transform="rotate(-13 85 48)">
+<path d="M39 75L59 21l76 5-23 58-76-4Q20 72 46 39l6 1" fill="#fffbed"/>
+<path d="M39 76l74 4M49 50l75 4M37 55q-10 18 1 20m20-20-6 15 26 2 6-16z" fill="currentColor"/>
+<path d="M90 57l28 1m-30 4 27 1m-30 4 28 1m-30 4 28 1M57 47l65 4"/>
+<text x="73" y="43" textLength="64" lengthAdjust="spacingAndGlyphs" font-size="22" font-weight="900" font-family="Georgia,serif" transform="skewX(-19)" stroke-width="1" fill="currentColor">NEWS</text>
+</g></g></svg>
+<div><h1>The Whatever Times</h1><div class="motto">Published whenever. About whatever.</div></div>
+<svg class="stamp" viewBox="0 0 110 110" aria-label="Official seal of nonsense">
+<defs><path id="ring" d="M13 55a42 42 0 1 1 84 0 42 42 0 1 1-84 0"/></defs>
+<g fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="55" cy="55" r="51"/><circle cx="55" cy="55" r="34"/>
+<path d="M31 56q5 22 24 22t24-22M28 57l7-4m40 0 7 4" stroke-width="4"/></g>
+<g fill="currentColor"><ellipse cx="46" cy="44" rx="4" ry="10"/><ellipse cx="64" cy="44" rx="4" ry="10"/>
+<text font-size="11.5" font-weight="900" letter-spacing="1.45"><textPath href="#ring" textLength="263" lengthAdjust="spacing">★ OFFICIAL SEAL ★ OF NONSENSE </textPath></text></g></svg>
+</header>
+<main>
+<aside>
+<section>
+<h2><em>1.</em> Add your articles</h2>
+<form id="links"><textarea id="urls" aria-label="Article links" placeholder="Paste article links here, one per line..." rows="3"></textarea>
+<div class="actions"><button type="button" class="link" id="manual"><i data-lucide="pen-line"></i> Paste text</button><button id="add"><i data-lucide="plus"></i> Add articles</button></div></form>
+<div id="status" role="status"></div><div id="list"></div>
+</section>
+<section>
+<h2><em>2.</em> Pick a style</h2>
+<div id="styles"></div>
+<div class="column-picker" role="group" aria-label="Article columns">
+<strong>Article columns</strong>
+<button type="button" data-count="2">2</button>
+<button type="button" data-count="3">3</button>
+<button type="button" data-count="4">4</button>
+</div>
+</section>
+<section>
+<h2><em>3.</em> Nonsense level <button class="plain" id="info" aria-label="About nonsense"><i data-lucide="circle-help"></i></button></h2>
+<p id="help" hidden>Cartoons, tiny jokes and other editorial mischief, scattered across your paper. Two pages’ worth at most. Strictly Business turns it all off.</p>
+<div id="scale"><input type="range" min="0" max="3" value="2" id="level" aria-label="Nonsense level"><div class="ends"><span>Strictly business</span><span>Off the rails</span></div></div>
+<div class="actions"><strong id="label"></strong><button class="plain" id="shuffle"><i data-lucide="shuffle"></i> Shuffle extras</button></div>
+</section>
+<button id="download"><i data-lucide="download"></i> Download PDF</button>
+<button id="settings" class="plain"><i data-lucide="settings-2"></i> Edition settings</button>
+</aside>
+<div id="viewer">
+<nav><b><i data-lucide="eye"></i> Print preview</b>
+<div><button class="plain" id="prev" aria-label="Previous page"><i data-lucide="chevron-left"></i></button><span id="counter"></span><button class="plain" id="next" aria-label="Next page"><i data-lucide="chevron-right"></i></button></div>
+<div><button class="plain" id="minus" aria-label="Zoom out"><i data-lucide="minus"></i></button><button class="plain" id="zoom">100%</button><button class="plain" id="plus" aria-label="Zoom in"><i data-lucide="plus"></i></button><button class="plain" id="full" aria-label="Toggle expanded preview"><i data-lucide="maximize"></i></button></div></nav>
+<div id="desk"><div id="frame"><div id="paper"></div></div></div>
+</div>
+</main>
+<dialog id="modal"><form id="editor"><h2 id="heading"></h2>
+<label>Title<input id="title" maxlength="220" required></label>
+<div id="story"><label>Byline<input id="author" maxlength="150"></label><label>Article text<textarea id="body" maxlength="150000" rows="10"></textarea></label></div>
+<label id="dating">Issue date<input type="date" id="date"></label>
+<div class="actions"><button class="plain" id="cancel" type="button">Cancel</button><button>Save</button></div></form></dialog>
+</body></html>
